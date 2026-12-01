@@ -37,7 +37,7 @@ jobs:
 
           if [[ "$version" =~ $version_pattern ]]; then
             echo "tag=$version" >> "$GITHUB_OUTPUT"
-            echo "image=ghcr.io/${GITHUB_REPOSITORY,,}:$version" >> "$GITHUB_OUTPUT"
+            echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           else
             echo "This push has no release tag."
           fi
@@ -67,6 +67,8 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ steps.version.outputs.image }}
+          tags: |
+            ${{ steps.version.outputs.image }}:${{ steps.version.outputs.tag }}
+            ${{ steps.version.outputs.image }}:latest
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           build-args: BUDGET_VERSION=${{ steps.version.outputs.tag }}

@@ -9,7 +9,7 @@ Spremi ovaj primjer kao `compose.yaml` u praznu mapu.
 ```yaml
 services:
   app:
-    image: ghcr.io/dferenc-pannoniacode/home-budget:v1.0.0
+    image: ghcr.io/dferenc-pannoniacode/home-budget:latest
     ports:
       - "0.0.0.0:${BUDGET_PORT:-5180}:8080"
     volumes:
@@ -48,7 +48,7 @@ Iznosi su u eurima, a datumi knjiženja prate vremensku zonu Europe/Zagreb. SQLi
 
 ## Verzije
 
-GitHub Actions objavljuje slike za `linux/amd64` i `linux/arm64` na `ghcr.io/dferenc-pannoniacode/home-budget` pod tagom poput `v1.0.0`. Workflow se pokreće pri pushu tagiranog commita na `main` ili pri pushu verzijskog taga čiji je commit na `main`. Verzija se ugrađuje u aplikaciju pri izgradnji i prikazuje u dnu izbornika.
+GitHub Actions objavljuje slike za `linux/amd64` i `linux/arm64` na `ghcr.io/dferenc-pannoniacode/home-budget`. Svaka objava koristi verzijski tag, primjerice `v1.0.1`, i oznaku `latest` za istu sliku. Workflow se pokreće pri pushu tagiranog commita na `main` ili pri pushu verzijskog taga čiji je commit na `main`. Aplikacija u dnu izbornika prikazuje ugrađeni verzijski tag.
 
 Za lokalni Docker build s tagom trenutnog commita u PowerShellu:
 
