@@ -2,13 +2,41 @@
 
 Zajednički kućni budžet na hrvatskom, izrađen u .NET-u 11 i Blazoru. Svaki mjesec počinje od 0,00 €. Stanje prikazuje razliku knjiženih prihoda i rashoda.
 
-## Pokretanje u Dockeru
+## Pokretanje objavljene slike
+
+Spremi ovaj primjer kao `compose.yaml` u praznu mapu.
+
+```yaml
+services:
+  app:
+    image: ghcr.io/dferenc-pannoniacode/home-budget:v1.0.0
+    ports:
+      - "0.0.0.0:${BUDGET_PORT:-5180}:8080"
+    volumes:
+      - blazor-budget-data:/data
+    restart: unless-stopped
+
+volumes:
+  blazor-budget-data:
+```
+
+Pokreni Compose iz te mape.
+
+```sh
+docker compose up -d
+```
+
+Docker preuzima sliku za arhitekturu računala. Dostupne su verzije za `linux/amd64` i `linux/arm64`.
+
+Na Docker računalu otvori [localhost:5180](http://localhost:5180). Na mobitelu ili drugom uređaju zamijeni `localhost` IP adresom Docker računala na kućnoj mreži. Aplikacija je dostupna bez prijave. Ako trebaš drugi port, postavi `BUDGET_PORT` u datoteci `.env` uz Compose konfiguraciju.
+
+## Izgradnja iz izvornog koda
+
+Za lokalnu izgradnju pokreni ovu naredbu u mapi s izvornim kodom.
 
 ```sh
 docker compose up -d --build
 ```
-
-Na Docker računalu otvori [localhost:5180](http://localhost:5180). Na mobitelu ili drugom uređaju zamijeni `localhost` IP adresom Docker računala na kućnoj mreži. Aplikacija je dostupna bez prijave. Ako trebaš drugi port, postavi `BUDGET_PORT` u datoteci `.env` uz Compose konfiguraciju.
 
 ## Korištenje
 
