@@ -1,0 +1,107 @@
+@rendermode InteractiveServer
+@inject BudgetClock Clock
+@inject BudgetStore Store
+@inject NavigationManager Navigation
+@inject ILogger<BudgetEditor> Logger
+
+<div class="editor">
+    <header class="page-heading">
+        <div>
+            <h1>@Heading</h1>
+            @if (nextDue is { } due)
+            {
+                <p class="page-period">Sljedeće knjiženje <time datetime="@BudgetText.IsoDay(due)">@BudgetText.Day(due)</time></p>
+            }
+            else if (scheduledFor is { } scheduled)
+            {
+                <p class="page-period">Automatski knjiženo @BudgetText.Day(scheduled)</p>
+            }
+        </div>
+    </header>
+
+    @if (missing)
+    {
+        <a class="button secondary" href="@BackUrl">Povratak</a>
+    }
+    else if (model is null)
+    {
+        <p role="status">Učitavanje obrasca…</p>
+    }
+    else
+    {
+        <section class="panel editor-panel" aria-label="@Heading">
+            @if (error is not null)
+            {
+                <p class="notice error" role="alert">@error</p>
+            }
+            <EditForm Model="model" OnSubmit="SaveAsync" FormName="budget-editor">
+                <fieldset disabled="@(!RendererInfo.IsInteractive || saving)">
+                    <div class="form-grid">
+                        <label for="entry-kind">Vrsta
+                            <InputSelect id="entry-kind" @bind-Value="model.Kind" @bind-Value:after="ChangeKind">
+                                <option value="@EntryKind.Income">Prihod</option>
+                                <option value="@EntryKind.Expense">Rashod</option>
+                            </InputSelect>
+                        </label>
+                        <label for="entry-amount">Iznos u eurima
+                            <InputText id="entry-amount" @bind-Value="model.Amount" inputmode="decimal" maxlength="12" placeholder="0,00" required />
+                        </label>
+                        <label class="full-width" for="entry-description">Opis
+                            <InputText id="entry-description" @bind-Value="model.Description" maxlength="160" required />
+                        </label>
+                        <label for="entry-category">Kategorija
+                            <InputSelect id="entry-category" @bind-Value="model.CategoryId" required>
+                                <option value="">Odaberi kategoriju</option>
+                                @foreach (var category in categories.Where(category => category.Kind == model.Kind))
+                                {
+                                    <option @key="category.Id" value="@category.Id">@category.Name</option>
+                                }
+                                <option value="@NewCategory">Dodaj novu kategoriju</option>
+                            </InputSelect>
+                        </label>
+                        <label for="entry-date">@DateLabel
+                            <InputDate id="entry-date" @bind-Value="model.Date" min="@MinDate" max="@MaxDate" required="@(!Planned || Id is null)"
+                                       aria-describedby="@(Planned ? "date-hint" : null)" ParsingErrorMessage="Unesi valjan datum." />
+                        </label>
+                        @if (model.CategoryId == NewCategory)
+                        {
+                            <label class="full-width" for="entry-category-name">Naziv nove kategorije
+                                <InputText id="entry-category-name" @bind-Value="model.CategoryName" maxlength="48" required />
+                            </label>
+                        }
+                        @if (Planned)
+                        {
+                            <p id="date-hint" class="hint full-width">
+                                @(Id is null
+                                    ? "U kraćem mjesecu stavka se knjiži posljednjeg dana mjeseca."
+                                    : "Prazno polje zadržava postojeći dan ponavljanja.")
+                            </p>
+                        }
+                    </div>
+                    <div class="actions editor-actions">
+                        <button class="button primary" type="submit" disabled="@confirmAction">@(Planned ? "Spremi plan" : "Spremi transakciju")</button>
+                        <a class="button secondary" href="@BackUrl">Odustani</a>
+                    </div>
+                </fieldset>
+            </EditForm>
+
+            @if (Id is not null)
+            {
+                <div class="remove-area">
+                    @if (confirmAction)
+                    {
+                        <p class="confirm-text" role="alert">@(Planned ? "Zaustaviti buduća knjiženja ovog plana?" : "Trajno obrisati ovu transakciju?")</p>
+                        <div class="actions">
+                            <button type="button" class="button destructive" @onclick="RemoveAsync" disabled="@saving">@RemoveLabel</button>
+                            <button type="button" class="button secondary" @onclick="() => confirmAction = false" disabled="@saving">Zadrži</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <button type="button" class="text-button" @onclick="() => confirmAction = true" disabled="@(!RendererInfo.IsInteractive || saving)">@RemoveLabel</button>
+                    }
+                </div>
+            }
+        </section>
+    }
+</div>

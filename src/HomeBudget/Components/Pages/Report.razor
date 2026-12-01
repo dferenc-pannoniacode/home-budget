@@ -1,0 +1,76 @@
+@page "/izvjestaj"
+@inject BudgetClock Clock
+@inject BudgetStore Store
+
+<PageTitle>Mjesečni izvještaj · Kućni budžet</PageTitle>
+<header class="page-heading">
+    <div>
+        <h1>Mjesečni izvještaj</h1>
+        <p class="page-period">@BudgetText.Month(month)</p>
+    </div>
+    <form class="month-picker" method="get" action="/izvjestaj">
+        <label class="sr-only" for="report-month">Mjesec izvještaja</label>
+        <input id="report-month" name="mjesec" type="month" value="@BudgetText.MonthKey(month)"
+               min="1900-01" max="9998-12" placeholder="GGGG-MM" required />
+        <button class="button primary" type="submit">Prikaži</button>
+    </form>
+</header>
+<nav class="month-nav" aria-label="Promjena mjeseca">
+    @if (month > FirstMonth)
+    {
+        <a href="@BudgetText.ReportUrl(month.AddMonths(-1))">Prethodni mjesec</a>
+    }
+    @if (month < LastMonth)
+    {
+        <a href="@BudgetText.ReportUrl(month.AddMonths(1))">Sljedeći mjesec</a>
+    }
+</nav>
+
+@if (invalidMonth)
+{
+    <p class="notice error" role="alert">Odaberi valjani mjesec u obliku GGGG-MM.</p>
+}
+@if (report is not null)
+{
+    <MonthMetrics Report="report" BalanceLabel="Mjesečna razlika" />
+    <div class="breakdown-panels">
+        <CategoryBreakdown Title="Prihodi po kategorijama" Kind="EntryKind.Income" TotalCents="report.IncomeCents" Categories="report.IncomeCategories" />
+        <CategoryBreakdown Title="Rashodi po kategorijama" Kind="EntryKind.Expense" TotalCents="report.ExpenseCents" Categories="report.ExpenseCategories" />
+    </div>
+    <section class="panel">
+        <header class="panel-heading"><h2>Transakcije u odabranom mjesecu</h2></header>
+        <EntryList Entries="report.Entries" />
+    </section>
+}
+
+@code {
+    private static readonly DateOnly FirstMonth = new(1900, 1, 1);
+    private static readonly DateOnly LastMonth = new(9998, 12, 1);
+
+    [SupplyParameterFromQuery(Name = "mjesec")] private string? RequestedMonth { get; set; }
+    private DateOnly month;
+    private MonthReport? report;
+    private bool invalidMonth;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var today = Clock.Today;
+        month = new DateOnly(today.Year, today.Month, 1);
+        invalidMonth = false;
+
+        if (RequestedMonth is not null)
+        {
+            if (DateOnly.TryParseExact(RequestedMonth + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var selected) && selected >= FirstMonth && selected <= LastMonth)
+            {
+                month = selected;
+            }
+            else
+            {
+                invalidMonth = true;
+            }
+        }
+
+        report = await Store.GetReportAsync(month);
+    }
+}

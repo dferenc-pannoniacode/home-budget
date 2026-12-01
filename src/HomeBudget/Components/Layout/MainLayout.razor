@@ -1,0 +1,33 @@
+@inherits LayoutComponentBase
+@using System.Reflection
+
+<a class="skip-link" href="#sadrzaj">Preskoči na sadržaj</a>
+<div class="shell">
+    <aside class="sidebar">
+        <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Kućni budžet</span>
+        </a>
+        <nav class="navigation" aria-label="Glavna navigacija">
+            <NavLink href="/" Match="NavLinkMatch.All"><span class="nav-icon overview" aria-hidden="true"></span>Pregled</NavLink>
+            <NavLink href="/izvjestaj"><span class="nav-icon report" aria-hidden="true"></span>Izvještaj</NavLink>
+            <NavLink href="/planovi"><span class="nav-icon calendar" aria-hidden="true"></span>Mjesečni planovi</NavLink>
+        </nav>
+        <p class="sidebar-version">Verzija @Version</p>
+    </aside>
+    <main id="sadrzaj" class="main">
+        @Body
+    </main>
+</div>
+
+@code {
+    private static readonly string Version = typeof(MainLayout).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>()
+        .Single(attribute => attribute.Key == "BudgetVersion").Value!;
+}
+
+<div id="blazor-error-ui" data-nosnippet>
+    Veza s aplikacijom je prekinuta.
+    <a href="." class="reload">Osvježi stranicu</a>
+    <button type="button" class="dismiss" aria-label="Zatvori obavijest">×</button>
+</div>

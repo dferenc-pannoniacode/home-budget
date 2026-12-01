@@ -1,0 +1,47 @@
+@if (Plans.Count == 0)
+{
+    <p class="empty">@EmptyText</p>
+}
+else
+{
+    <ul class="record-list">
+        @foreach (var plan in Plans)
+        {
+            <li @key="plan.Id">
+                @if (plan.Active)
+                {
+                    <a class="record" href="@($"/planovi/{plan.Id}")">@Details(plan)</a>
+                }
+                else
+                {
+                    <div class="record">@Details(plan)</div>
+                }
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PlanRow> Plans { get; set; } = [];
+    [Parameter, EditorRequired] public string EmptyText { get; set; } = "";
+    [Parameter] public bool ShowRepeatDay { get; set; }
+
+    private RenderFragment Details(PlanRow plan) => @<text>
+        <span class="amount-icon @BudgetText.KindClass(plan.Kind)" aria-hidden="true">@(plan.Kind == EntryKind.Income ? "+" : "−")</span>
+        <span class="record-info">
+            <strong>@plan.Description</strong>
+            <span class="record-meta">
+                @plan.Category
+                @if (plan.Active)
+                {
+                    <span> · <time datetime="@BudgetText.IsoDay(plan.NextDue)">@BudgetText.Day(plan.NextDue)</time></span>
+                    @if (ShowRepeatDay)
+                    {
+                        <span> · Dan ponavljanja @plan.DayOfMonth.</span>
+                    }
+                }
+            </span>
+        </span>
+        <span class="record-value @BudgetText.KindClass(plan.Kind)">@BudgetText.SignedAmount(plan.Kind, plan.AmountCents)</span>
+    </text>;
+}

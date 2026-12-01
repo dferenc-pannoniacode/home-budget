@@ -1,0 +1,39 @@
+@page "/planovi"
+@inject BudgetStore Store
+
+<PageTitle>Mjesečni planovi · Kućni budžet</PageTitle>
+<header class="page-heading">
+    <div>
+        <h1>Mjesečni planovi</h1>
+        <p class="page-period">Stavke se automatski knjiže na dan dospijeća.</p>
+    </div>
+    <div class="actions">
+        <a class="button secondary" href="/planovi/novi/prihod"><span aria-hidden="true">+</span>Planiraj prihod</a>
+        <a class="button primary" href="/planovi/novi/rashod"><span aria-hidden="true">+</span>Planiraj rashod</a>
+    </div>
+</header>
+
+<section class="panel">
+    <header class="panel-heading"><h2>Aktivni planovi</h2></header>
+    <PlanList Plans="active" ShowRepeatDay="true" EmptyText="Još nema mjesečnih planova." />
+</section>
+
+@if (stopped.Count > 0)
+{
+    <section class="panel">
+        <header class="panel-heading"><h2>Zaustavljeni planovi</h2></header>
+        <PlanList Plans="stopped" EmptyText="" />
+    </section>
+}
+
+@code {
+    private IReadOnlyList<PlanRow> active = [];
+    private IReadOnlyList<PlanRow> stopped = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var plans = await Store.GetPlansAsync();
+        active = plans.Where(plan => plan.Active).OrderBy(plan => plan.NextDue).ThenBy(plan => plan.Id).ToList();
+        stopped = plans.Where(plan => !plan.Active).ToList();
+    }
+}

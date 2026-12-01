@@ -1,0 +1,19 @@
+<script type="module" src="@Assets["Components/Layout/ReconnectModal.razor.js"]"></script>
+
+<dialog id="components-reconnect-modal" data-nosnippet>
+    <div class="components-reconnect-container">
+        <div class="components-rejoining-animation" aria-hidden="true">
+            <div></div>
+            <div></div>
+        </div>
+        <p class="components-reconnect-first-attempt-visible">Uspostavljanje veze…</p>
+        <p class="components-reconnect-repeated-attempt-visible">
+            Sljedeći pokušaj za <span id="components-seconds-to-next-attempt"></span> s.
+        </p>
+        <p class="components-reconnect-failed-visible">Veza je prekinuta. Pokušaj ponovno ili osvježi stranicu.</p>
+        <button id="components-reconnect-button" class="components-reconnect-failed-visible">Pokušaj ponovno</button>
+        <p class="components-pause-visible">Rad u aplikaciji je pauziran.</p>
+        <p class="components-resume-failed-visible">Rad se ne može nastaviti. Pokušaj ponovno ili osvježi stranicu.</p>
+        <button id="components-resume-button" class="components-pause-visible components-resume-failed-visible">Nastavi</button>
+    </div>
+</dialog>

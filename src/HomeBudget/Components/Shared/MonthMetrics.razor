@@ -1,0 +1,22 @@
+<div class="metrics">
+    <section class="metric balance">
+        <h2>@BalanceLabel</h2>
+        <p class="metric-value">@BudgetText.Money(Report.BalanceCents)</p>
+        <p class="metric-month">@BudgetText.Month(Report.Month)</p>
+    </section>
+    <section class="metric">
+        <span class="amount-icon income" aria-hidden="true">+</span>
+        <h2>Prihodi</h2>
+        <p class="metric-value">@BudgetText.Money(Report.IncomeCents)</p>
+    </section>
+    <section class="metric">
+        <span class="amount-icon expense" aria-hidden="true">−</span>
+        <h2>Rashodi</h2>
+        <p class="metric-value">@BudgetText.Money(Report.ExpenseCents)</p>
+    </section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public MonthReport Report { get; set; } = default!;
+    [Parameter, EditorRequired] public string BalanceLabel { get; set; } = "";
+}

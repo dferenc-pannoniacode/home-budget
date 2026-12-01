@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!src
+!src/HomeBudget
+!src/HomeBudget/**
+src/HomeBudget/bin/
+src/HomeBudget/obj/
+src/HomeBudget/data/

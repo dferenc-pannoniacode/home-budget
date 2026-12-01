@@ -1,0 +1,27 @@
+<section class="panel">
+    <header class="panel-heading"><h2>@Title</h2></header>
+    @if (Categories.Count == 0)
+    {
+        <p class="empty">Nema knjiženih stavki.</p>
+    }
+    else
+    {
+        <ul class="category-list">
+            @foreach (var category in Categories)
+            {
+                <li @key="category.Name">
+                    <div class="category-label"><span>@category.Name</span><strong>@BudgetText.Money(category.AmountCents)</strong></div>
+                    <meter class="@BudgetText.KindClass(Kind)" min="0" max="@TotalCents" value="@category.AmountCents"
+                           aria-label="@category.Name" aria-valuetext="@BudgetText.Money(category.AmountCents)"></meter>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public EntryKind Kind { get; set; }
+    [Parameter, EditorRequired] public long TotalCents { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<CategoryTotal> Categories { get; set; } = [];
+}

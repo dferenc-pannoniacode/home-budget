@@ -1,0 +1,72 @@
+name: Docker release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  release:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source and tags
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Determine release version
+        id: version
+        shell: bash
+        run: |
+          version_pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            version="${GITHUB_REF#refs/tags/}"
+            if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+              echo "The tagged commit is outside main."
+              exit 0
+            fi
+          else
+            version=$(git tag --points-at HEAD --sort=-version:refname | grep -m 1 -E "$version_pattern" || true)
+          fi
+
+          if [[ "$version" =~ $version_pattern ]]; then
+            echo "tag=$version" >> "$GITHUB_OUTPUT"
+            echo "image=ghcr.io/${GITHUB_REPOSITORY,,}:$version" >> "$GITHUB_OUTPUT"
+          else
+            echo "This push has no release tag."
+          fi
+
+      - name: Set up QEMU
+        if: steps.version.outputs.tag != ''
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+
+      - name: Set up Buildx
+        if: steps.version.outputs.tag != ''
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GitHub Container Registry
+        if: steps.version.outputs.tag != ''
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish for amd64 and arm64
+        if: steps.version.outputs.tag != ''
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.version.outputs.image }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          build-args: BUDGET_VERSION=${{ steps.version.outputs.tag }}

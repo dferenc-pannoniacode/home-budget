@@ -1,0 +1,20 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        BUDGET_VERSION: "${BUDGET_VERSION:-razvoj}"
+    ports:
+      - "0.0.0.0:${BUDGET_PORT:-5180}:8080"
+    volumes:
+      - blazor-budget-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /zdravlje HTTP/1.0\\r\\n\\r\\n' >&3; grep -q '^HTTP/1.[01] 200 ' <&3"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  blazor-budget-data:

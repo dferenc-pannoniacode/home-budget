@@ -1,0 +1,54 @@
+@page "/"
+@inject BudgetClock Clock
+@inject BudgetStore Store
+
+<PageTitle>Pregled · Kućni budžet</PageTitle>
+<header class="page-heading">
+    <div>
+        <h1>Pregled budžeta</h1>
+        @if (report is not null)
+        {
+            <p class="page-period">@BudgetText.Month(report.Month)</p>
+        }
+    </div>
+    <div class="actions">
+        <a class="button secondary" href="/transakcije/nova/prihod"><span aria-hidden="true">+</span>Dodaj prihod</a>
+        <a class="button primary" href="/transakcije/nova/rashod"><span aria-hidden="true">+</span>Dodaj rashod</a>
+    </div>
+</header>
+
+@if (report is not null)
+{
+    <MonthMetrics Report="report" BalanceLabel="Stanje ovog mjeseca" />
+    <div class="dashboard-panels">
+        <section class="panel">
+            <header class="panel-heading">
+                <h2>Posljednje transakcije</h2>
+                <a href="@BudgetText.ReportUrl(report.Month)">Mjesečni izvještaj</a>
+            </header>
+            <EntryList Entries="recent" />
+        </section>
+        <section class="panel">
+            <header class="panel-heading">
+                <h2>Sljedeća knjiženja</h2>
+                <a href="/planovi">Svi planovi</a>
+            </header>
+            <PlanList Plans="upcoming" EmptyText="Nema nadolazećih knjiženja." />
+        </section>
+    </div>
+}
+
+@code {
+    private MonthReport? report;
+    private IReadOnlyList<EntryRow> recent = [];
+    private IReadOnlyList<PlanRow> upcoming = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var today = Clock.Today;
+        report = await Store.GetReportAsync(new DateOnly(today.Year, today.Month, 1));
+        recent = report.Entries.Take(8).ToList();
+        upcoming = (await Store.GetPlansAsync()).Where(plan => plan.Active)
+            .OrderBy(plan => plan.NextDue).ThenBy(plan => plan.Id).Take(5).ToList();
+    }
+}

@@ -1,0 +1,32 @@
+@if (Entries.Count == 0)
+{
+    <p class="empty">Nema knjiženih transakcija za ovaj mjesec.</p>
+}
+else
+{
+    <ul class="record-list">
+        @foreach (var entry in Entries)
+        {
+            <li @key="entry.Id">
+                <a class="record" href="@($"/transakcije/{entry.Id}")">
+                    <span class="amount-icon @BudgetText.KindClass(entry.Kind)" aria-hidden="true">@(entry.Kind == EntryKind.Income ? "+" : "−")</span>
+                    <span class="record-info">
+                        <strong>@entry.Description</strong>
+                        <span class="record-meta">
+                            @entry.Category · <time datetime="@BudgetText.IsoDay(entry.BookedOn)">@BudgetText.Day(entry.BookedOn)</time>
+                            @if (entry.ScheduledFor is not null)
+                            {
+                                <span> · Automatski</span>
+                            }
+                        </span>
+                    </span>
+                    <span class="record-value @BudgetText.KindClass(entry.Kind)">@BudgetText.SignedAmount(entry.Kind, entry.AmountCents)</span>
+                </a>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<EntryRow> Entries { get; set; } = [];
+}

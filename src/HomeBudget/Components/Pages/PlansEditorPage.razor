@@ -1,0 +1,10 @@
+@page "/planovi/novi/{Kind}"
+@page "/planovi/{Id:int}"
+
+<PageTitle>Mjesečni plan · Kućni budžet</PageTitle>
+<BudgetEditor Planned="true" Kind="@Kind" Id="Id" />
+
+@code {
+    [Parameter] public string? Kind { get; set; }
+    [Parameter] public int? Id { get; set; }
+}
